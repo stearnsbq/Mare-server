@@ -115,4 +115,4 @@ public partial class MareWizardModule
         }
     }
 }
-}
+
