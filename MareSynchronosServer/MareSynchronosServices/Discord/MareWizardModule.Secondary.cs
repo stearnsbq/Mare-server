@@ -22,11 +22,11 @@ public partial class MareWizardModule
         EmbedBuilder eb = new();
         eb.WithColor(Color.Blue);
         eb.WithTitle("Auxiliary UID");
-        eb.WithDescription("你可以在这里创建辅助UID " + Environment.NewLine + Environment.NewLine
+        eb.WithDescription("You can create an auxiliary UID here." + Environment.NewLine + Environment.NewLine
             + "Auxiliary UIDs have completely separate pairing lists, joined Syncshells, displayed UIDs, etc." + Environment.NewLine
-            + "如果你想双开游戏，或者给小号一个私密的身份，请在此创建辅助UID。" + Environment.NewLine + Environment.NewLine
+            + "If you want to run multiple game instances or give an alt a private identity, create an auxiliary UID here." + Environment.NewLine + Environment.NewLine
             + "__Tip:__ Creating an auxiliary UID is _not_ required to let an alt use Mare." + Environment.NewLine + Environment.NewLine
-            + $"你目前拥有 {secondaryUids} 个辅助UID，最多可拥有的数量是20个。");
+            + $"You currently have {secondaryUids} auxiliary UIDs; the maximum allowed is 20.");
         ComponentBuilder cb = new();
         AddHome(cb);
         cb.WithButton("Create Auxiliary UID", "wizard-secondary-create:" + primaryUID, ButtonStyle.Primary, emote: new Emoji("2️⃣"), disabled: secondaryUids >= 20);
@@ -81,7 +81,7 @@ public partial class MareWizardModule
 
         await db.SaveChangesAsync().ConfigureAwait(false);
 
-        embed.WithDescription("一个辅助UID创建完成，将以下的信息输入Mare的服务设置页面。");
+        embed.WithDescription("An auxiliary UID has been created. Enter the following information into Mare's service settings.");
         embed.AddField("UID", newUser.UID);
         embed.AddField("Sync Key", computedHash);
 

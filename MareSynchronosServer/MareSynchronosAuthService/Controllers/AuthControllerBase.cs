@@ -46,26 +46,26 @@ public abstract class AuthControllerBase : Controller
         if (await IsIdentBanned(dbContext, charaIdent))
         {
             Logger.LogWarning("Authenticate:IDENTBAN:{id}:{ident}", authResult.Uid, charaIdent);
-            return Unauthorized("你的FF账号被禁止使用本服务.");
+            return Unauthorized("Your FF account is banned from using this service.");
         }
 
         if (machineId is not null && await IsIdentBanned(dbContext, machineId))
         {
             Logger.LogWarning("Authenticate:MachineBAN:{id}:{ident}", authResult.Uid, machineId);
-            return Unauthorized("你被禁止使用本服务.");
+            return Unauthorized("You are banned from using this service.");
         }
 
         if (!authResult.Success && !authResult.TempBan)
         {
             Logger.LogWarning("Authenticate:INVALID:{id}:{ident}", authResult?.Uid ?? "NOUID", charaIdent);
-            return Unauthorized("密钥无效. 请确认你的Mare账户存在或尝试重新关联DC账户.");
+            return Unauthorized("Invalid key. Please verify your Mare account exists or try re-linking your Discord account.");
         }
         if (!authResult.Success && authResult.TempBan)
         {
             Logger.LogWarning("Authenticate:TEMPBAN:{id}:{ident}", authResult.Uid ?? "NOUID", charaIdent);
-            return Unauthorized("失败次数过多, 你已被暂时封禁. 请检查你的密钥设置并在5分钟后重试.");
+            return Unauthorized("Too many failed attempts; you have been temporarily banned. Please check your key settings and try again after 5 minutes.");
         }
-
+        
         if (authResult.Permaban || authResult.MarkedForBan)
         {
             await EnsureBan(authResult.Uid!, authResult.PrimaryUid, charaIdent);
@@ -76,14 +76,14 @@ public abstract class AuthControllerBase : Controller
             }
 
             Logger.LogWarning("Authenticate:UIDBAN:{id}:{ident}", authResult.Uid, charaIdent);
-            return Unauthorized("你的Mare账号已被封禁.");
+            return Unauthorized("Your Mare account has been banned.");
         }
-
+        
         var existingIdent = await _redis.StringGetAsync("UID:" + authResult.Uid);
         if (!string.IsNullOrEmpty(existingIdent))
         {
             Logger.LogWarning("Authenticate:DUPLICATE:{id}:{ident}", authResult.Uid, charaIdent);
-            return Unauthorized("该Mare账号已经登录. 将在60秒后尝试重新登录. 如果依旧无法登录, 请重启游戏.");
+            return Unauthorized("This Mare account is already logged in. It will attempt to re-login after 60 seconds. If you still cannot log in, please restart the game.");
         }
 
         Logger.LogInformation("Authenticate:SUCCESS:{id}:{ident}", authResult.Uid, charaIdent);
@@ -130,7 +130,7 @@ public abstract class AuthControllerBase : Controller
                 dbContext.BannedUsers.Add(new Banned()
                 {
                     CharacterIdentification = charaIdent,
-                    Reason = "自动封禁 (" + uid + ")",
+                    Reason = "Automatic ban (" + uid + ")",
                 });
             }
             else
@@ -138,7 +138,7 @@ public abstract class AuthControllerBase : Controller
                 dbContext.BannedUsers.Add(new Banned()
                 {
                     CharacterIdentification = charaIdent,
-                    Reason = "MID封禁 (" + uid + ")",
+                    Reason = "MID ban (" + uid + ")",
                 });
             }
 
@@ -170,7 +170,7 @@ public abstract class AuthControllerBase : Controller
             }
         }
         
-        //添加所有主UID下的CharaId
+        // Add all CharaIds under the primary UID
         if (primaryUserAuth.CharaIds is not null)
         {
             foreach (var id in primaryUserAuth.CharaIds)
@@ -180,7 +180,7 @@ public abstract class AuthControllerBase : Controller
                     dbContext.BannedUsers.Add(new Banned()
                     {
                         CharacterIdentification = id,
-                        Reason = "角色封禁 (" + uid + ")",
+                        Reason = "Character ban (" + uid + ")",
                     });
                 }
             }

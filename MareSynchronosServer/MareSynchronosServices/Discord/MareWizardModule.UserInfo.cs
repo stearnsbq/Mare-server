@@ -18,11 +18,11 @@ public partial class MareWizardModule
         EmbedBuilder eb = new();
         eb.WithTitle("User Info");
         eb.WithColor(Color.Blue);
-        eb.WithDescription("在这里你能看到你的Mare用户信息。" + Environment.NewLine
-            + "用下面的选择框来选取需要查看信息的UID" + Environment.NewLine + Environment.NewLine
+        eb.WithDescription("Here you can view your Mare user information." + Environment.NewLine
+            + "Use the selection box below to pick the UID you want to view" + Environment.NewLine + Environment.NewLine
             + "- 1️⃣ is your primary account/UID" + Environment.NewLine
             + "- 2️⃣ are all your auxiliary UIDs" + Environment.NewLine
-            + "如果你在使用个性 UID的话，原始的UID会在账号选项的第二行显示。");
+            + "If you use a vanity UID, the original UID will be shown on the second line of account options.");
         ComponentBuilder cb = new();
         await AddUserSelection(mareDb, cb, "wizard-userinfo-select").ConfigureAwait(false);
         AddHome(cb);
@@ -60,21 +60,21 @@ public partial class MareWizardModule
         eb.WithDescription("This is the info for the selected UID. You can check other UIDs below or return to the main menu." + Environment.NewLine);
         if (!string.IsNullOrEmpty(dbUser.Alias))
         {
-            eb.AddField("个性 UID", dbUser.Alias);
+            eb.AddField("Vanity UID", dbUser.Alias);
         }
-        eb.AddField("上一次在线(本地时间)", $"<t:{new DateTimeOffset(dbUser.LastLoggedIn.ToUniversalTime()).ToUnixTimeSeconds()}:f>");
-        eb.AddField("目前是否在线", !string.IsNullOrEmpty(identity));
+        eb.AddField("Last online (local time)", $"<t:{new DateTimeOffset(dbUser.LastLoggedIn.ToUniversalTime()).ToUnixTimeSeconds()}:f>");
+        eb.AddField("Currently online", !string.IsNullOrEmpty(identity));
 
-        eb.AddField("加入的同步贝数量", groupsJoined.Count);
-        eb.AddField("拥有的同步贝数量", groups.Count);
+        eb.AddField("Joined Syncshells", groupsJoined.Count);
+        eb.AddField("Owned Syncshells", groups.Count);
         foreach (var group in groups)
         {
             var syncShellUserCount = await db.GroupPairs.CountAsync(g => g.GroupGID == group.GID).ConfigureAwait(false);
             if (!string.IsNullOrEmpty(group.Alias))
             {
-                eb.AddField("拥有的同步贝 " + group.GID + " ,个性 GID", group.Alias);
+                eb.AddField("Owned Syncshell " + group.GID + " — Vanity GID", group.Alias);
             }
-            eb.AddField("拥有的同步贝 " + group.GID + " ,用户数量", syncShellUserCount);
+            eb.AddField("Owned Syncshell " + group.GID + " — User count", syncShellUserCount);
         }
     }
 

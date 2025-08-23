@@ -7,7 +7,7 @@ namespace MareSynchronosServices.Discord;
 
 public class LodestoneModal : IModal
 {
-    public string Title => "通过石之家认证";
+    public string Title => "Lodestone Authentication";
 
     [InputLabel("Enter your Lodestone UID")]
     [ModalTextInput("lodestone_url", TextInputStyle.Short, "10000000")]

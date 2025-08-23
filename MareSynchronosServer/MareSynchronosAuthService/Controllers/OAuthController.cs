@@ -105,7 +105,7 @@ public class OAuthController : AuthControllerBase
         var discordClientSecret = Configuration.GetValueOrDefault<string?>(nameof(AuthServiceConfiguration.DiscordOAuthClientSecret), null);
         var discordClientId = Configuration.GetValueOrDefault<string?>(nameof(AuthServiceConfiguration.DiscordOAuthClientId), null);
         if (discordClientSecret == null || discordClientId == null || discordOAuthUri == null)
-            return BadRequest("服务器不支持Oauth2验证");
+            return BadRequest("Server does not support OAuth2 authentication");
 
         Logger.LogDebug("Starting OAuth Process for {session}", sessionId);
 
@@ -170,7 +170,7 @@ public class OAuthController : AuthControllerBase
         if (!response.IsSuccessStatusCode)
         {
             Logger.LogDebug("Failed to get Discord token for {session}", reqId);
-            return BadRequest("获取Discord token失败");
+            return BadRequest("Failed to obtain Discord token");
         }
 
         using var tokenJson = await JsonDocument.ParseAsync(responseBody).ConfigureAwait(false);
@@ -184,7 +184,7 @@ public class OAuthController : AuthControllerBase
         if (!meResponse.IsSuccessStatusCode)
         {
             Logger.LogDebug("Failed to get Discord user info for {session}", reqId);
-            return BadRequest("获取Discord用户信息失败");
+            return BadRequest("Failed to obtain Discord user information");
         }
 
         ulong discordUserId = 0;
@@ -198,20 +198,20 @@ public class OAuthController : AuthControllerBase
         catch (Exception ex)
         {
             Logger.LogDebug(ex, "Failed to parse Discord user info for {session}", reqId);
-            return BadRequest("尝试从 @me 获得Token失败");
+            return BadRequest("Failed to obtain token from @me");
         }
 
         if (discordUserId == 0)
-            return BadRequest("获取 Discord ID 失败");
+            return BadRequest("Failed to obtain Discord ID");
 
         using var dbContext = await MareDbContextFactory.CreateDbContextAsync();
 
         var mareUser = await dbContext.LodeStoneAuth.Include(u => u.User).SingleOrDefaultAsync(u => u.DiscordId == discordUserId);
         if (mareUser == default)
         {
-            Logger.LogDebug("未找到对应的Mare用户 {session}, DiscordId: {id}", reqId, discordUserId);
+            Logger.LogDebug("No corresponding Mare user found {session}, DiscordId: {id}", reqId, discordUserId);
 
-            return BadRequest("未找到与本Discord账号对应的Mare账号.");
+            return BadRequest("No Mare account associated with this Discord account.");
         }
 
         JwtSecurityToken? jwt = null;
@@ -228,7 +228,7 @@ public class OAuthController : AuthControllerBase
         catch (Exception ex)
         {
             Logger.LogWarning(ex, "Failed to create the OAuth2 token for session {session} and Discord user {user}", reqId, discordUserId);
-            return BadRequest("创建 OAuth2 令牌失败. 请联系管理员.");
+            return BadRequest("Failed to create OAuth2 token. Please contact an administrator.");
         }
 
         _cookieOAuthResponse[reqId] = jwt.RawData;
@@ -306,7 +306,7 @@ public class OAuthController : AuthControllerBase
         if (cts.IsCancellationRequested)
         {
             Logger.LogDebug("Timeout elapsed for {session}", sessionId);
-            return BadRequest("未收到 Discord OAuth2 响应");
+            return BadRequest("Did not receive Discord OAuth2 response");
         }
         _cookieOAuthResponse.TryRemove(sessionId, out var token);
         if (token == null)

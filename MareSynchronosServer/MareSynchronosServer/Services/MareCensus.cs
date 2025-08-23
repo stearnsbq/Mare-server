@@ -17,79 +17,79 @@ public class MareCensus : IHostedService
     private readonly ConcurrentDictionary<string, CensusEntry> _censusEntries = new(StringComparer.Ordinal);
     private readonly Dictionary<short, string> _dcs = new()
     {
-        {101, "陆行鸟"},
-        {102, "莫古力"},
-        {103, "猫小胖"},
-        {104, "豆豆柴"},
+        {101, "Chocobo"},
+        {102, "Moogle"},
+        {103, "Paissa"},
+        {104, "Shiba Inu"},
     };
     private readonly Dictionary<short, string> _gender = new();
     private readonly ILogger<MareCensus> _logger;
     private readonly Dictionary<short, string> _races = new()
     {
-        {1,"人族"},
-        {2,"精灵族"},
-        {3,"拉拉菲尔族"},
-        {4,"猫魅族"},
-        {5,"鲁加族"},
-        {6,"敖龙族"},
-        {7,"硌狮族"},
-        {8,"维埃拉族"},
+        {1,"Hyur"},
+        {2,"Elezen"},
+        {3,"Lalafell"},
+        {4,"Miqo'te"},
+        {5,"Roegadyn"},
+        {6,"Au Ra"},
+        {7,"Hrothgar"},
+        {8,"Viera"},
     };
     private readonly Dictionary<short, string> _tribes = new()
     {
-        {1,"中原之民"},
-        {2,"高地之民"},
-        {3,"森林之民"},
-        {4,"黑影之民"},
-        {5,"平原之民"},
-        {6,"沙漠之民"},
-        {7,"逐日之民"},
-        {8,"护月之民"},
-        {9,"北洋之民"},
-        {10,"红焰之民"},
-        {11,"晨曦之民"},
-        {12,"暮晖之民"},
-        {13,"掠日之民"},
-        {14,"迷踪之民"},
-        {15,"密林之民"},
-        {16,"山林之民"},
+        {1,"People of the Central Plains"},
+        {2,"People of the Highlands"},
+        {3,"People of the Forest"},
+        {4,"People of the Shadows"},
+        {5,"People of the Plains"},
+        {6,"People of the Desert"},
+        {7,"Sun-chasers"},
+        {8,"Moon-guardians"},
+        {9,"People of the Northern Seas"},
+        {10,"People of the Red Flame"},
+        {11,"People of the Dawn"},
+        {12,"People of the Dusk"},
+        {13,"Sun-stealers"},
+        {14,"People of the Lost Paths"},
+        {15,"People of the Dense Forest"},
+        {16,"People of the Mountain Forest"},
     };
     private readonly Dictionary<ushort, (string, short)> _worlds = new()
     {
-        {1175, ("晨曦王座", 101) },
-        {1174, ("沃仙曦染", 101) },
-        {1173, ("宇宙和音", 101) },
-        {1167, ("红玉海", 101)   },
-        {1060, ("萌芽池", 101)   },
-        {1081, ("神意之地", 101) },
-        {1044, ("幻影群岛", 101) },
-        {1042, ("拉诺西亚", 101) },
+        {1175, ("Throne of Dawn", 101) },
+        {1174, ("Woxen Scent", 101) },
+        {1173, ("Universe Harmony", 101) },
+        {1167, ("Ruby Sea", 101)   },
+        {1060, ("Sprout Pond", 101)   },
+        {1081, ("Realm of the Gods", 101) },
+        {1044, ("Phantom Isles", 101) },
+        {1042, ("La Noscea", 101) },
 
-        {1121, ("拂晓之间", 102) },
-        {1166, ("龙巢神殿", 102) },
-        {1113, ("旅人栈桥", 102) },
-        {1076, ("白金幻象", 102) },
-        {1176, ("梦羽宝境", 102) },
-        {1171, ("神拳痕", 102)   },
-        {1170, ("潮风亭", 102)   },
-        {1172, ("白银乡", 102)   },
+        {1121, ("Between Dawn and Dusk", 102) },
+        {1166, ("Dragon's Nest", 102) },
+        {1113, ("Traveler's Rest", 102) },
+        {1076, ("Platinum Mirage", 102) },
+        {1176, ("Dreamweaver's Domain", 102) },
+        {1171, ("Gods' Grip", 102)   },
+        {1170, ("Tideford Pavilion", 102)   },
+        {1172, ("Silverhill", 102)   },
 
-        {1179, ("琥珀原", 103)   },
-        {1178, ("柔风海湾", 103) },
-        {1177, ("海猫茶屋", 103) },
-        {1169, ("延夏", 103)    },
-        {1106, ("静语庄园", 103) },
-        {1045, ("摩杜纳", 103)   },
-        {1043, ("紫水栈桥", 103) },
+        {1179, ("Amber Shore", 103)   },
+        {1178, ("Gentle Breeze Cove", 103) },
+        {1177, ("Seagull's Rest", 103) },
+        {1169, ("Extended Summer", 103)    },
+        {1106, ("Silent Manor", 103) },
+        {1045, ("The Dravanian Forelands", 103)   },
+        {1043, ("Purple Waterway", 103) },
 
-        {1201, ("红茶川", 104)    },
-        {1186, ("伊修加德", 104)  },
-        {1180, ("太阳海岸", 104)  },
-        {1183, ("银泪湖", 104)    },
-        {1192, ("水晶塔", 104)    },
-        {1202, ("萨雷安", 104)    },
-        {1203, ("加雷马", 104)    },
-        {1200, ("亚马乌罗提", 104)},
+        {1201, ("Black Tea River", 104)    },
+        {1186, ("Ishgard", 104)  },
+        {1180, ("Sunshine Coast", 104)  },
+        {1183, ("Silver Tear Lake", 104)    },
+        {1192, ("Crystal Tower", 104)    },
+        {1202, ("Sareem", 104)    },
+        {1203, ("Garlond", 104)    },
+        {1200, ("Amaurot", 104)},
     };
     private readonly string _xivApiKey;
     private Gauge? _gauge;
@@ -139,8 +139,8 @@ public class MareCensus : IHostedService
 
         _logger.LogInformation("Census:Init data");
 
-        _gender[0] = "男";
-        _gender[1] = "女";
+        _gender[0] = "Male";
+        _gender[1] = "Female";
         // _logger.LogInformation("Loading XIVAPI data");
 
         // using HttpClient client = new HttpClient();

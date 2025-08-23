@@ -28,22 +28,22 @@ public class AFDApi
     public class Order
     {
         [JsonPropertyName("out_trade_no")]
-        public string OutTradeNo { get; set; } //订单号
+        public string OutTradeNo { get; set; } // Order number
 
         [JsonPropertyName("custom_order_id")]
-        public string CustomOrderId { get; set; } //自定义信息
+        public string CustomOrderId { get; set; } // Custom information
 
         [JsonPropertyName("user_id")]
-        public string UserId { get; set; } //下单用户ID
+        public string UserId { get; set; } // Ordering user ID
 
         [JsonPropertyName("user_private_id")]
         public string UserPrivateId { get; set; } //UUID
 
         [JsonPropertyName("plan_id")]
-        public string PlanId { get; set; } //方案ID，如自选，则为空
+        public string PlanId { get; set; } // Plan ID, empty for custom
 
         [JsonPropertyName("month")]
-        public int Month { get; set; } //赞助月份
+        public int Month { get; set; } // Sponsor months
 
         [JsonPropertyName("total_amount")]
         public string TotalAmount { get; set; }
@@ -55,7 +55,7 @@ public class AFDApi
         public int Status { get; set; }
 
         [JsonPropertyName("remark")]
-        public string Remark { get; set; } //订单留言
+        public string Remark { get; set; } // Order remark
 
         [JsonPropertyName("redeem_id")]
         public string RedeemId { get; set; }

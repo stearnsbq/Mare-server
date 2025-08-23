@@ -18,11 +18,11 @@ public partial class MareWizardModule
         using var mareDb = await GetDbContext().ConfigureAwait(false);
         EmbedBuilder eb = new();
         eb.WithTitle("Delete Account");
-        eb.WithDescription("你可以在此删除你的主要或者辅助UID。" + Environment.NewLine + Environment.NewLine
+        eb.WithDescription("You can delete your primary or auxiliary UID here." + Environment.NewLine + Environment.NewLine
             + "__Note: Deleting your primary UID will also delete all auxiliary UIDs.__" + Environment.NewLine + Environment.NewLine
             + "- 1️⃣ is your primary account/UID" + Environment.NewLine
             + "- 2️⃣ are all your auxiliary UIDs" + Environment.NewLine
-            + "如果你在使用个性 UID的话，原始的UID会在账号选项的第二行显示。");
+            + "If you are using a vanity UID the original UID will be shown on the second line of account options.");
         eb.WithColor(Color.Blue);
 
         ComponentBuilder cb = new();
@@ -41,15 +41,14 @@ public partial class MareWizardModule
         using var mareDb = await GetDbContext().ConfigureAwait(false);
         bool isPrimary = mareDb.Auth.Single(u => u.UserUID == uid).PrimaryUserUID == null;
         EmbedBuilder eb = new();
-        eb.WithTitle($"你确定要删除 {uid} 吗？");
-        eb.WithDescription($"此操作不可逆转。你所有的配对，加入的同步贝，储存在 {uid} 账号上所有的信息都会被" +
-            $"不可逆的删除。" +
+        eb.WithTitle($"Are you sure you want to delete {uid}?");
+        eb.WithDescription($"This action is irreversible. All your pairings, joined Syncshells, and any data stored under {uid} will be permanently deleted." +
             (isPrimary ? (Environment.NewLine + Environment.NewLine +
-            "⚠️ **你即将删除一个主要UID，所有的辅助UID也会被同时删除。** ⚠️") : string.Empty));
+            "⚠️ **You are about to delete a primary UID; all auxiliary UIDs will also be deleted.** ⚠️") : string.Empty));
         eb.WithColor(Color.Purple);
         ComponentBuilder cb = new();
-        cb.WithButton("取消", "wizard-delete", emote: new Emoji("❌"));
-        cb.WithButton($"删除 {uid}", "wizard-delete-confirm:" + uid, ButtonStyle.Danger, emote: new Emoji("🗑️"));
+        cb.WithButton("Cancel", "wizard-delete", emote: new Emoji("❌"));
+        cb.WithButton($"Delete {uid}", "wizard-delete-confirm:" + uid, ButtonStyle.Danger, emote: new Emoji("🗑️"));
         await ModifyInteraction(eb, cb).ConfigureAwait(false);
     }
 
@@ -75,12 +74,12 @@ public partial class MareWizardModule
             if (!string.Equals("DELETE", modal.Delete, StringComparison.Ordinal))
             {
                 EmbedBuilder eb = new();
-                eb.WithTitle("确认不正确");
-                eb.WithDescription($"你输入了 {modal.Delete} 但是要求的是 DELETE。请重新尝试并输入 DELETE 来确认。");
+                eb.WithTitle("Confirmation incorrect");
+                eb.WithDescription($"You entered {modal.Delete} but the required confirmation is DELETE. Please try again and enter DELETE to confirm.");
                 eb.WithColor(Color.Red);
                 ComponentBuilder cb = new();
-                cb.WithButton("取消", "wizard-delete", emote: new Emoji("❌"));
-                cb.WithButton("重试", "wizard-delete-confirm:" + uid, emote: new Emoji("🔁"));
+                cb.WithButton("Cancel", "wizard-delete", emote: new Emoji("❌"));
+                cb.WithButton("Retry", "wizard-delete-confirm:" + uid, emote: new Emoji("🔁"));
 
                 await ModifyModalInteraction(eb, cb).ConfigureAwait(false);
             }
@@ -115,4 +114,5 @@ public partial class MareWizardModule
             _logger.LogError(ex, "Error handling modal delete account confirm");
         }
     }
+}
 }

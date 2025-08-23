@@ -20,12 +20,12 @@ public partial class MareWizardModule
         EmbedBuilder eb = new();
         eb.WithColor(Color.Blue);
         eb.WithTitle("Restore");
-        eb.WithDescription("如果你丢失了同步密钥，可以在此恢复。" + Environment.NewLine + Environment.NewLine
+        eb.WithDescription("Lost your sync key? You can restore it here." + Environment.NewLine + Environment.NewLine
             + "## ⚠️ **Once you generate a new secret key, the old one becomes invalid. If you use Mare on multiple PCs, update the key everywhere.** ⚠️" + Environment.NewLine + Environment.NewLine
-            + "下面的选择框来选取需要恢复的UID。" + Environment.NewLine + Environment.NewLine
+            + "Use the selection box below to pick the UID you want to restore." + Environment.NewLine + Environment.NewLine
             + "- 1️⃣ is your primary account/UID" + Environment.NewLine
             + "- 2️⃣ are all your auxiliary UIDs" + Environment.NewLine
-            + "如果你在使用个性 UID的话，原始的UID会在账号选项的第二行显示。" + Environment.NewLine
+            + "If you use a vanity UID, the original UID will be shown on the second line of account options." + Environment.NewLine
             + "# Note: OAuth2 login is recommended over secret keys; key login will be removed soon.");
         ComponentBuilder cb = new();
         await AddUserSelection(mareDb, cb, "wizard-recover-select").ConfigureAwait(false);
@@ -70,14 +70,14 @@ public partial class MareWizardModule
 
         await db.Auth.AddAsync(auth).ConfigureAwait(false);
 
-        embed.WithTitle($"您的账号 {uid} 恢复成功。");
+        embed.WithTitle($"Your account {uid} has been successfully restored.");
         embed.WithDescription("Here is your sync key. Do not share it with anyone. **If lost, it cannot be recovered.**"
                               + Environment.NewLine + Environment.NewLine
                               + "**__NOTE: Secret keys are considered legacy authentication. If you are using the suggested OAuth2 authentication, you do not need to use the Secret Key or recover ever again.__**"
                               + Environment.NewLine + Environment.NewLine
                               + $"||**`{computedHash}`**||"
                               + Environment.NewLine
-                              + "__NOTE: The Secret Key only contains the letters ABCDEF and numbers 0 - 9.__"
+                              + "__NOTE: The Secret Key only contains the letters A–F and numbers 0–9.__"
                               + Environment.NewLine + Environment.NewLine
                               + "Enter this sync key in Mare service settings and reconnect.");
 

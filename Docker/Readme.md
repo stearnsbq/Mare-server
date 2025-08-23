@@ -5,7 +5,7 @@ Obligatory requires Docker to be installed on the machine.
 There are two directories: `build` and `run`
 
 ## 1. build images
-There is two ways to build the necessary docker images which are differentiated by the folders `-local` and `-git`  
+There are two ways to build the necessary docker images which are differentiated by the folders `-local` and `-git`  
 - -local will run the image build against the current locally present sources  
 - -git will run the image build against the latest git main commit  
 It is possible to build all required images at once by running `docker-build.bat/sh` (Server, Servies, StaticFilesServer) or all 3 separately with `docker-build-<whatever>.bat/sh`

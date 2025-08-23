@@ -20,7 +20,7 @@ public partial class MareWizardModule
         bool userIsInVanityRole = _botServices.VanityRoles.Keys.Any(u => user.RoleIds.Contains(u.Id)) || !_botServices.VanityRoles.Any();
         if (!userIsInVanityRole)
         {
-            sb.AppendLine("你必须拥有以下身份组之一才能设置个性ID:");
+            sb.AppendLine("You must have one of the following roles to set a vanity UID:");
             foreach (var role in _botServices.VanityRoles)
             {
                 sb.Append("- ").Append(role.Key.Mention).Append(" (").Append(role.Value).AppendLine(")");
@@ -28,13 +28,13 @@ public partial class MareWizardModule
         }
         else
         {
-            sb.AppendLine("你的当前身份组允许设置个性ID.");
+            sb.AppendLine("Your current roles allow setting a vanity UID.");
         }
 
         EmbedBuilder eb = new();
-        eb.WithTitle("个性 UID");
-        eb.WithDescription("你可以在这里设置个性ID" + Environment.NewLine
-            + "个性ID可以改变别人在同步贝里显示的你的ID（或你的同步贝的ID）。" + Environment.NewLine + Environment.NewLine
+        eb.WithTitle("Vanity UID");
+        eb.WithDescription("You can set a vanity UID here." + Environment.NewLine
+            + "A vanity UID changes how your UID (or a group's UID) is displayed to others." + Environment.NewLine + Environment.NewLine
             + sb.ToString());
         eb.WithColor(Color.Blue);
         ComponentBuilder cb = new();
@@ -60,11 +60,11 @@ public partial class MareWizardModule
         var user = db.Users.Single(u => u.UID == uid);
         EmbedBuilder eb = new();
         eb.WithColor(Color.Purple);
-        eb.WithTitle($"为 {uid} 设置个性 UID");
-        eb.WithDescription($"你即将更改 {uid} 的个性 UID" + Environment.NewLine + Environment.NewLine
-            + "目前设置的个性 UID是: **" + (user.Alias == null ? "没有设置个性 UID" : user.Alias) + "**");
+        eb.WithTitle($"Set Vanity UID for {uid}");
+        eb.WithDescription($"You are about to change the vanity UID for {uid}" + Environment.NewLine + Environment.NewLine
+            + "Current vanity UID: **" + (user.Alias == null ? "No vanity UID set" : user.Alias) + "**");
         ComponentBuilder cb = new();
-        cb.WithButton("取消", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
+        cb.WithButton("Cancel", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
         cb.WithButton("Set Vanity UID", "wizard-vanity-uid-set:" + uid, ButtonStyle.Primary, new Emoji("💅"));
 
         await ModifyInteraction(eb, cb).ConfigureAwait(false);
@@ -97,17 +97,17 @@ public partial class MareWizardModule
         if (!rgx.Match(desiredVanityUid).Success)
         {
             eb.WithColor(Color.Red);
-            eb.WithTitle("不符合要求的个性 UID");
-            eb.WithDescription("个性 UID必须是2到15位长度，并且只包含中文, 字母 A-Z, 数字 0-9, 短横线 (-) 以及下划线 (_)。");
-            cb.WithButton("取消", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
+            eb.WithTitle("Invalid Vanity UID");
+            eb.WithDescription("Vanity UID must be 2–15 characters and may only include Chinese characters, letters A–Z, digits 0–9, hyphens (-) and underscores (_).");
+            cb.WithButton("Cancel", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
             cb.WithButton("Choose another UID", "wizard-vanity-uid-set:" + uid, ButtonStyle.Primary, new Emoji("💅"));
         }
         else if (!canAddVanityId)
         {
             eb.WithColor(Color.Red);
-            eb.WithTitle("个性 UID已被占用");
-            eb.WithDescription($"个性 UID {desiredVanityUid} 已经被占用了。 请选择一个其他的个性 UID。");
-            cb.WithButton("取消", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
+            eb.WithTitle("Vanity UID is already taken");
+            eb.WithDescription($"Vanity UID {desiredVanityUid} is already taken. Please choose another one.");
+            cb.WithButton("Cancel", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
             cb.WithButton("Choose another UID", "wizard-vanity-uid-set:" + uid, ButtonStyle.Primary, new Emoji("💅"));
         }
         else
@@ -117,9 +117,9 @@ public partial class MareWizardModule
             db.Update(user);
             await db.SaveChangesAsync().ConfigureAwait(false);
             eb.WithColor(Color.Green);
-            eb.WithTitle("成功设置个性 UID");
-            eb.WithDescription($"您的UID \"{uid}\" 的个性 UID成功设置为 \"{desiredVanityUid}\"。" + Environment.NewLine + Environment.NewLine
-                + "重新连接Mare服务器来使变更生效。");
+            eb.WithTitle("Successfully set Vanity UID");
+            eb.WithDescription($"Your UID \"{uid}\" vanity UID was set to \"{desiredVanityUid}\"." + Environment.NewLine + Environment.NewLine
+                + "Reconnect to the Mare server to apply the changes.");
             AddHome(cb);
         }
 
@@ -135,12 +135,12 @@ public partial class MareWizardModule
         var group = db.Groups.Single(u => u.GID == gid);
         EmbedBuilder eb = new();
         eb.WithColor(Color.Purple);
-        eb.WithTitle($"为同步贝 {gid} 设置个性 GID");
-        eb.WithDescription($"你即将更改 {gid} 的个性 GID" + Environment.NewLine + Environment.NewLine
-            + "目前设置的个性 GID是: **" + (group.Alias == null ? "没有设置个性 GID" : group.Alias) + "**");
+        eb.WithTitle($"Set Vanity GID for Syncshell {gid}");
+        eb.WithDescription($"You are about to change the vanity GID for {gid}" + Environment.NewLine + Environment.NewLine
+            + "Current vanity GID: **" + (group.Alias == null ? "No vanity GID set" : group.Alias) + "**");
         ComponentBuilder cb = new();
-        cb.WithButton("取消", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
-        cb.WithButton("设置个性 GID", "wizard-vanity-gid-set:" + gid, ButtonStyle.Primary, new Emoji("💅"));
+        cb.WithButton("Cancel", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
+        cb.WithButton("Set Vanity GID", "wizard-vanity-gid-set:" + gid, ButtonStyle.Primary, new Emoji("💅"));
 
         await ModifyInteraction(eb, cb).ConfigureAwait(false);
     }
@@ -172,18 +172,18 @@ public partial class MareWizardModule
         if (!rgx.Match(desiredVanityGid).Success)
         {
             eb.WithColor(Color.Red);
-            eb.WithTitle("不符合要求的个性 GID");
-            eb.WithDescription("个性 GID 必须是2到15位长度，并且只包含中文, 字母 A-Z, 数字 0-9, 短横线 (-) 以及下划线 (_)。");
-            cb.WithButton("取消", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
-            cb.WithButton("选择另一个GID", "wizard-vanity-gid-set:" + gid, ButtonStyle.Primary, new Emoji("💅"));
+            eb.WithTitle("Invalid Vanity GID");
+            eb.WithDescription("Vanity GID must be 2–15 characters and may only include Chinese characters, letters A–Z, digits 0–9, hyphens (-) and underscores (_).");
+            cb.WithButton("Cancel", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
+            cb.WithButton("Choose another GID", "wizard-vanity-gid-set:" + gid, ButtonStyle.Primary, new Emoji("💅"));
         }
         else if (!canAddVanityId)
         {
             eb.WithColor(Color.Red);
             eb.WithTitle("Vanity GID is already taken");
-            eb.WithDescription($"个性 GID \"{desiredVanityGid}\" 已经被占用了。 请选择一个其他的个性 GID.");
-            cb.WithButton("取消", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
-            cb.WithButton("选择另一个GID", "wizard-vanity-gid-set:" + gid, ButtonStyle.Primary, new Emoji("💅"));
+            eb.WithDescription($"Vanity GID \"{desiredVanityGid}\" is already taken. Please choose another one.");
+            cb.WithButton("Cancel", "wizard-vanity", ButtonStyle.Secondary, emote: new Emoji("❌"));
+            cb.WithButton("Choose another GID", "wizard-vanity-gid-set:" + gid, ButtonStyle.Primary, new Emoji("💅"));
         }
         else
         {
@@ -192,9 +192,9 @@ public partial class MareWizardModule
             db.Update(group);
             await db.SaveChangesAsync().ConfigureAwait(false);
             eb.WithColor(Color.Green);
-            eb.WithTitle("成功设置个性 GID");
+            eb.WithTitle("Successfully set Vanity GID");
             eb.WithDescription($"Vanity GID for your Syncshell {gid} set to \"{desiredVanityGid}\"." + Environment.NewLine + Environment.NewLine
-                + "重新连接Mare服务器来使变更生效。");
+                + "Reconnect to the Mare server to apply the changes.");
             AddHome(cb);
             await _botServices.LogToChannel($"{Context.User.Mention} VANITY GID SET: GID: {group.GID}, Vanity: {desiredVanityGid}").ConfigureAwait(false);
         }

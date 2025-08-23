@@ -49,12 +49,12 @@ public class JwtController : AuthControllerBase
                 var userAuth = await dbContext.Auth.SingleAsync(u => u.UserUID == uid);
                 await EnsureBan(uid, userAuth.PrimaryUserUID, ident);
 
-                return Unauthorized("你的Mare账号已被封禁.");
+                return Unauthorized("Your Mare account has been banned.");
             }
 
             if (await IsIdentBanned(dbContext, ident))
             {
-                return Unauthorized("你的FF账号已被禁止使用本服务.");
+                return Unauthorized("Your FF account is banned from using this service.");
             }
 
             Logger.LogInformation("RenewToken:SUCCESS:{id}:{ident}", uid, ident);
@@ -64,7 +64,7 @@ public class JwtController : AuthControllerBase
         catch (Exception ex)
         {
             Logger.LogError(ex, "RenewToken:FAILURE");
-            return Unauthorized("更新身份验证令牌时出现未知错误.");
+            return Unauthorized("Unknown error while updating authentication token.");
         }
     }
 
@@ -84,7 +84,7 @@ public class JwtController : AuthControllerBase
         catch (Exception ex)
         {
             Logger.LogWarning(ex, "Authenticate:UNKNOWN");
-            return Unauthorized("验证时出现未知服务器错误");
+            return Unauthorized("Unknown server error during authentication");
         }
     }
 }

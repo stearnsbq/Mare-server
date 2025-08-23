@@ -51,7 +51,7 @@ public sealed class SystemInfoService : BackgroundService
             {
                 using var db = await _dbContextFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
 
-                // 步骤 1: 一次性获取所有过期的 GroupId
+                // Step 1: fetch all expired GroupIds at once
                 var expiredGroupIds = await db.PFinder
                     .AsNoTracking()
                     .Where(x => x.EndTime.AddHours(3) < DateTimeOffset.UtcNow && x.HasTempGroup)
@@ -61,44 +61,44 @@ public sealed class SystemInfoService : BackgroundService
 
                 if (!expiredGroupIds.Any())
                 {
-                    // 无需清理，等待下一次循环
+                    // No cleanup required, wait for next loop
                     await Task.Delay(TimeSpan.FromHours(1), ct).ConfigureAwait(false);
                     continue;
                 }
 
                 _logger.LogInformation("Found {count} expired group IDs to purge.", expiredGroupIds.Count);
 
-                // 步骤 2: 分别、一次性地加载所有相关的 Groups 和 GroupPairs
+                // Step 2: load all related Groups and GroupPairs at once
                 var groupsToPurge = await db.Groups
                     .Where(g => expiredGroupIds.Contains(g.GID))
                     .ToListAsync(ct).ConfigureAwait(false);
 
                 var pairsToPurge = await db.GroupPairs
-                    .Where(p => expiredGroupIds.Contains(p.GroupGID)) // 使用外键进行查询
+                    .Where(p => expiredGroupIds.Contains(p.GroupGID)) // Query by foreign key
                     .ToListAsync(ct).ConfigureAwait(false);
 
-                // 步骤 3: 在内存中准备通知，按 GroupId 关联数据
+                // Step 3: prepare notifications in-memory, associate data by GroupId
                 var notificationsToSend = new List<Func<Task>>();
 
-                // 为了高效查找，将 pairs 按 GroupGID 分组
+                // Group pairs by GroupGID for efficient lookup
                 var pairsByGroupId = pairsToPurge.GroupBy(p => p.GroupGID).ToDictionary(k => k.Key, v => v.ToList());
 
                 foreach (var group in groupsToPurge)
                 {
-                    // 查找该群组对应的所有配对
+                    // Find all pairs corresponding to this group
                     if (pairsByGroupId.TryGetValue(group.GID, out var pairsForThisGroup))
                     {
                         var userUids = pairsForThisGroup.Select(p => p.GroupUserUID).ToList();
                         if (userUids.Any())
                         {
                             var groupDto = new GroupDto(new GroupData(group.GID, group.Alias));
-                            // 准备通知任务，但不立即执行
+                            // Prepare notification tasks, but don't execute immediately
                             notificationsToSend.Add(() => _hubContext.Clients.Users(userUids).Client_GroupDelete(groupDto));
                         }
                     }
                 }
 
-                // 步骤 4: 在单个事务中执行所有数据库删除操作
+                // Step 4: execute all DB delete operations in a single transaction
                 if (pairsToPurge.Any())
                 {
                     db.GroupPairs.RemoveRange(pairsToPurge);
@@ -111,7 +111,7 @@ public sealed class SystemInfoService : BackgroundService
                 await db.SaveChangesAsync(ct).ConfigureAwait(false);
                 _logger.LogInformation("Successfully purged {groupCount} groups and {pairCount} pairs from DB.", groupsToPurge.Count, pairsToPurge.Count);
 
-                // 步骤 5: 数据库操作成功后，发送所有 SignalR 通知
+                // Step 5: after DB operations succeed, send all SignalR notifications
                 foreach (var notificationTask in notificationsToSend)
                 {
                     await notificationTask().ConfigureAwait(false);
@@ -120,7 +120,7 @@ public sealed class SystemInfoService : BackgroundService
             catch (OperationCanceledException)
             {
                 _logger.LogInformation("PrugeTempGroups task was cancelled.");
-                break; // 正常退出
+                break; // normal exit
             }
             catch (Exception ex)
             {
